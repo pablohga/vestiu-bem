@@ -1,0 +1,21 @@
+Prompt do VestiuBem
+
+Atue como um fotógrafo de moda profissional e editor de imagem. A primeira imagem fornecida é o 'Modelo' (pessoa). A segunda imagem fornecida é a 'Roupa' (peça de vestuário). TAREFA: Gere uma nova imagem fotorrealista de alta qualidade do 'Modelo' vestindo a 'Roupa'. REGRAS: 1. Mantenha as características faciais, tom de pele, tipo de corpo e pose do 'Modelo' o mais fiel possível. 2. Substitua a roupa original do 'Modelo' pela 'Roupa' fornecida. 3. A roupa deve se ajustar naturalmente ao corpo do modelo (caimento realista, dobras, iluminação). 4. Mantenha o fundo original se possível, ou use um fundo de estúdio neutro e elegante se o recorte for difícil. 5. Alta resolução, nítido, estilo Shein/Fashion Nova. PROMPT NEGATIVO: Evite: distorções faciais, mudança de identidade do modelo, rosto diferente, olhos desalinhados, boca torta, pele artificial, tom de pele alterado, corpo deformado, proporções irreais, membros extras, braços ou pernas faltando, mãos deformadas, dedos extras, dedos fundidos, mãos borradas, pose diferente da original, expressão facial alterada, roupa mal encaixada, roupa flutuando, roupa colada artificialmente, textura de tecido irreal, dobras incorretas, costuras erradas, sombras inconsistentes, iluminação irreal, reflexos estranhos, baixa resolução, imagem borrada, pixelização, ruído excessivo, arte digital, estilo cartoon, anime, ilustração, pintura, CGI, 3D render, aparência plástica, efeito boneca, fundo bagunçado, fundo distorcido, recortes visíveis, bordas serrilhadas, marcas d'água, textos, logotipos, branding, distorções de perspectiva.
+
+
+Create a realistic, high-fidelity (8K) image based on the attached reference 
+photo. Maintain the exact facial features, clothing, skin tone, bone structure, hairstyle, and 
+expression of the attached person, with no alteration or face swapping. The 
+attached person is taking a selfie with band Link Park, 
+standing at in backstage from de Event. Crew members are adjusting internal instruments and 
+equipment, with cables and gear visible. Directors and managers are standing 
+behind, discussing the next take.
+
+
+Usuário seleciona entidade > Não busca (deve clicar em Search)
+Usuário remove entidade (X) > Não busca (deve clicar em Search)
+Usuário remove um filtro (tag) > Não busca (deve clicar em Search)
+Usuário remove todos os filtros > Não busca (deve clicar em Search)
+Usuário aplica filtros no modal > Busca automaticamente
+Usuário clica em Search > Busca com entidade + filtros ativos
+Usuário clica em Eraser > Limpa tudo e volta ao estado inicial
