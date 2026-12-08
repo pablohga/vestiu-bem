@@ -1,12 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS"
-};
-
 const DEFAULT_PROMPT =
   "Virtual try-on: dress the person from image 0 in the garment from image 1. " +
   "Keep the person's face, identity, skin tone, body shape and pose exactly the same. " +
@@ -97,6 +90,16 @@ async function generateWithFlux(
 }
 
 serve(async (req) => {
+  const origin = req.headers.get("origin") || "*";
+
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Credentials": "true"
+  };
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
