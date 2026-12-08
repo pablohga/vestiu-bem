@@ -118,7 +118,7 @@ export const TryOn: React.FC<TryOnProps> = ({ user, onNavigate }) => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-32">
       {/* Left Panel: Inputs */}
       <div className="lg:col-span-4 space-y-6">
         
@@ -204,20 +204,6 @@ export const TryOn: React.FC<TryOnProps> = ({ user, onNavigate }) => {
           )}
         </Card>
 
-        <Button 
-          className="w-full py-4 text-lg shadow-lg shadow-brand-200 flex items-center justify-center gap-2"
-          onClick={handleGenerate}
-          disabled={isGenerating}
-        >
-          {isGenerating ? <><LoadingSpinner /> Processando...</> : '✨ Provador Virtual'}
-        </Button>
-        
-        {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100">
-            {error}
-          </div>
-        )}
-
       </div>
 
       {/* Right Panel: Result */}
@@ -252,6 +238,31 @@ export const TryOn: React.FC<TryOnProps> = ({ user, onNavigate }) => {
               </div>
             )}
         </Card>
+      </div>
+
+      {/* Floating CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 pointer-events-none">
+        <div
+          className="mx-auto max-w-3xl px-4 sm:px-6"
+          style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+        >
+          <div className="pointer-events-auto flex flex-col gap-2">
+            {error && (
+              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100 shadow-lg">
+                {error}
+              </div>
+            )}
+            <div className="rounded-2xl bg-white/90 backdrop-blur-md p-1.5 shadow-2xl ring-1 ring-black/5">
+              <Button
+                className="w-full py-4 text-lg shadow-none flex items-center justify-center gap-2"
+                onClick={handleGenerate}
+                disabled={isGenerating}
+              >
+                {isGenerating ? <><LoadingSpinner /> Processando...</> : 'Provar roupa agora!'}
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
