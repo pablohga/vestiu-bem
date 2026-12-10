@@ -21,6 +21,7 @@ export const TryOn: React.FC<TryOnProps> = ({ user, onNavigate }) => {
   
   const [isGenerating, setIsGenerating] = useState(false);
   const [resultImage, setResultImage] = useState<string | null>(null);
+  const [showResultModal, setShowResultModal] = useState(false);
   const [error, setError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -100,6 +101,7 @@ export const TryOn: React.FC<TryOnProps> = ({ user, onNavigate }) => {
       const generatedUrl = `data:image/png;base64,${generatedBase64}`;
       
       setResultImage(generatedUrl);
+      setShowResultModal(true);
 
       // Save to history
       await saveGeneratedImage({
@@ -224,21 +226,54 @@ export const TryOn: React.FC<TryOnProps> = ({ user, onNavigate }) => {
               </div>
             )}
 
-            {resultImage && (
-              <div className="w-full h-full flex flex-col items-center animate-fade-in">
-                <img src={resultImage} alt="Resultado" className="max-h-[70vh] rounded-lg shadow-2xl mb-6 object-contain" />
-                <div className="flex gap-4">
-                  <a href={resultImage} download="meu-look-vestiubem.png">
-                    <Button variant="outline">⬇️ Baixar Imagem</Button>
-                  </a>
-                  <Button onClick={() => onNavigate?.('shein-gallery')}>
-                    🛍️ Comprar na Shein
-                  </Button>
-                </div>
+            {resultImage && !showResultModal && (
+              <div className="text-center p-8">
+                <p className="text-gray-500 mb-4">Seu look está pronto!</p>
+                <Button onClick={() => setShowResultModal(true)}>
+                  👀 Ver resultado
+                </Button>
               </div>
             )}
         </Card>
       </div>
+
+      {/* Result Modal */}
+      {resultImage && showResultModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setShowResultModal(false)}
+        >
+          <div
+            className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-4 sm:p-6 flex flex-col items-center animate-fade-in"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Resultado do provador"
+          >
+            <button
+              type="button"
+              onClick={() => setShowResultModal(false)}
+              className="absolute top-3 right-3 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+              aria-label="Fechar"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <img src={resultImage} alt="Resultado" className="max-h-[65vh] rounded-lg shadow-lg mb-6 object-contain" />
+
+            <div className="flex flex-wrap justify-center gap-4">
+              <a href={resultImage} download="meu-look-vestiubem.png">
+                <Button variant="outline">⬇️ Baixar Imagem</Button>
+              </a>
+              <Button onClick={() => onNavigate?.('shein-gallery')}>
+                🛍️ Comprar na Shein
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating CTA */}
       <div className="fixed inset-x-0 bottom-0 z-40 pointer-events-none">
