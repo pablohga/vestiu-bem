@@ -22,7 +22,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode, onSuccess, onSwitchMod
   }, [mode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    console.log('handleSubmit', currentMode, { name, email, password });
     e.preventDefault();
     setError('');
 
