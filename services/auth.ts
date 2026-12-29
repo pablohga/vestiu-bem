@@ -1,4 +1,4 @@
-import { User, UserRole, GeneratedImage, ClothingItem } from '../types';
+import { User, UserRole, GeneratedImage, GeneratedImageSummary, ClothingItem } from '../types';
 import {
   signUp,
   signIn,
@@ -11,60 +11,12 @@ import {
   createClothingItem,
   deleteClothingItem as deleteClothingItemSupabase,
   getGeneratedImages,
+  getGeneratedImageResult,
   createGeneratedImage,
   getUserFavorites,
   toggleFavorite as toggleFavoriteSupabase
 } from './supabase';
 import { supabase } from './supabase';
-
-// Seed Admin & Default Catalog
-const seedData = async () => {
-  try {
-    const { data: users } = await getUsers();
-    if (!users?.find(u => u.email === 'admin@vestiubem.com')) {
-      await createUser({
-        name: 'Administrador',
-        email: 'admin@vestiubem.com',
-        role: UserRole.ADMIN
-      });
-      console.log('Admin user seeded. Please set password in Supabase Auth.');
-    }
-
-    const { data: catalog } = await getClothingItemsSupabase();
-    if (!catalog || catalog.length === 0) {
-      const defaultItems = [
-        {
-          name: 'Vestido Floral Verão',
-          description: 'Leve e solto',
-          image_url: 'https://img.ltwebstatic.com/images3_pi/2023/04/24/1682316086f685714364007874944d156555132a2c_thumbnail_600x.webp',
-          price: 89.90,
-          shein_link: '#'
-        },
-        {
-          name: 'Blazer Casual Rosa',
-          description: 'Elegância para o trabalho',
-          image_url: 'https://img.ltwebstatic.com/images3_pi/2022/09/26/166415764028682705224e70195576722238426993_thumbnail_600x.webp',
-          price: 129.90,
-          shein_link: '#'
-        },
-        {
-          name: 'Conjunto Top e Saia',
-          description: 'Perfeito para festas',
-          image_url: 'https://img.ltwebstatic.com/images3_pi/2021/12/20/16399677054f169992f584e030e46303287661074_thumbnail_600x.webp',
-          price: 159.90,
-          shein_link: '#'
-        }
-      ];
-      for (const item of defaultItems) {
-        await createClothingItem(item);
-      }
-    }
-  } catch (error) {
-    console.error('Error seeding data:', error);
-  }
-};
-
-seedData();
 
 /* export const login = async (email: string, pass: string): Promise<User | null> => {
   try {
@@ -459,17 +411,21 @@ export const saveGeneratedImage = async (image: Omit<GeneratedImage, 'id' | 'cre
   };
 };
 
-export const getUserImages = async (userId: string): Promise<GeneratedImage[]> => {
-  const { data } = await getGeneratedImages(userId);
-  return data?.map(img => ({
+/** Lista as provas sem a imagem (base64 pesado); use getUserImageResult para cada uma. */
+export const getUserImages = async (userId: string): Promise<GeneratedImageSummary[]> => {
+  const { data, error } = await getGeneratedImages(userId);
+  if (error) throw error;
+  return (data || []).map(img => ({
     id: img.id,
-    userId: img.user_id,
-    originalUserImage: img.original_user_image,
-    clothingImage: img.clothing_image,
-    resultImage: img.result_image,
     createdAt: new Date(img.created_at).getTime(),
     clothingName: img.clothing_name || undefined
-  })) || [];
+  }));
+};
+
+export const getUserImageResult = async (imageId: string): Promise<string> => {
+  const { data, error } = await getGeneratedImageResult(imageId);
+  if (error) throw error;
+  return data.result_image;
 };
 
 export const getAllUsers = async (): Promise<User[]> => {

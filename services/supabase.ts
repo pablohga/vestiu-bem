@@ -170,9 +170,17 @@ export const deleteClothingItem = async (itemId: string) => {
 export const getGeneratedImages = async (userId: string) => {
   return await supabase
     .from('generated_images')
-    .select('*')
+    .select('id, clothing_name, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
+};
+
+export const getGeneratedImageResult = async (imageId: string) => {
+  return await supabase
+    .from('generated_images')
+    .select('result_image')
+    .eq('id', imageId)
+    .single();
 };
 
 export const createGeneratedImage = async (image: {

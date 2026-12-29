@@ -30,6 +30,8 @@ export interface GeneratedImage {
   clothingName?: string;
 }
 
+export type GeneratedImageSummary = Pick<GeneratedImage, 'id' | 'createdAt' | 'clothingName'>;
+
 export interface AuthState {
   user: User | null;
   isAuthenticated: boolean;

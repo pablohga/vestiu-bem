@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { User, UserRole } from './types';
 import { getCurrentUser, logout as logoutService } from './services/auth';
 import { supabase, createUser } from './services/supabase';
@@ -17,7 +18,10 @@ export default function App() {
   const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  // Refs: o listener de auth é criado uma única vez e precisa ler os valores atuais.
+  const isLoggingInRef = useRef(false);
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
 
   useEffect(() => {
     let mounted = true;
@@ -73,13 +77,13 @@ export default function App() {
     loadUser();
 
     // Listen for auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const handleAuthChange = async (event: AuthChangeEvent, session: Session | null) => {
       if (!mounted) return;
 
-      console.log('🔔 App: Auth state changed:', event, 'isLoggingIn:', isLoggingIn);
+      console.log('🔔 App: Auth state changed:', event);
 
       // Se já está fazendo login manualmente, ignora o evento SIGNED_IN para evitar conflito
-      if (event === 'SIGNED_IN' && session && isLoggingIn) {
+      if (event === 'SIGNED_IN' && session && isLoggingInRef.current) {
         console.log('⏭️ App: Login manual em andamento, ignorando SIGNED_IN do listener');
         return;
       }
@@ -117,11 +121,12 @@ export default function App() {
         }
 
         // Normal login - apenas se não estiver fazendo login manual e se não há usuário já logado
-        if (!isLoggingIn && !user) {
+        if (!userRef.current) {
           console.log('🔐 App: Obtendo dados do usuário após SIGNED_IN...');
           try {
             const currentUser = await getCurrentUser();
-            console.log('👤 App: Usuário obtido:', currentUser);
+            // Enquanto buscava, o carregamento inicial ou o login podem já ter resolvido
+            if (!mounted || userRef.current) return;
 
             if (currentUser) {
               setUser(currentUser);
@@ -141,30 +146,36 @@ export default function App() {
         // Garante que flags de confirmação não vazem entre sessões
         localStorage.removeItem('awaitingConfirmation');
         localStorage.removeItem('pendingUser');
-        setIsLoggingIn(false);
+        isLoggingInRef.current = false;
         setUser(null);
         navigate('/');
       }
+    };
+
+    // O Supabase segura um lock enquanto executa este callback: chamar o próprio
+    // Supabase aqui dentro trava até o timeout. O setTimeout libera o lock antes.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setTimeout(() => { void handleAuthChange(event, session); }, 0);
     });
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [isLoggingIn]);
+  }, []);
 
   const handleLogin = (u: User) => {
     console.log('🎯 App.handleLogin chamado com:', u);
-    setIsLoggingIn(true);
+    isLoggingInRef.current = true;
     setUser(u);
     navigate('/tryon');
     // Reseta a flag após um pequeno delay para permitir que o listener processe
-    setTimeout(() => setIsLoggingIn(false), 1000);
+    setTimeout(() => { isLoggingInRef.current = false; }, 1000);
   };
 
   const handleLogout = async () => {
     try {
-      setIsLoggingIn(false);
+      isLoggingInRef.current = false;
       await logoutService();
     } catch (e) {
       console.error('Erro ao fazer logout:', e);
@@ -172,7 +183,7 @@ export default function App() {
       // Limpa qualquer estado de confirmação pendente entre usuários
       localStorage.removeItem('awaitingConfirmation');
       localStorage.removeItem('pendingUser');
-      setIsLoggingIn(false);
+      isLoggingInRef.current = false;
       setUser(null);
       navigate('/');
     }
